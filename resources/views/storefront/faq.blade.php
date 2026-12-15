@@ -79,7 +79,7 @@ $_faqSchema = [
     ])->all(),
 ];
 @endphp
-<script type="application/ld+json">{!! json_encode($_faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_faqSchema) !!}</script>
 @endpush
 
 @section('content')

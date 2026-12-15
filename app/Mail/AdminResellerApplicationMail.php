@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\ResellerApplication;
+use App\Rules\PersonName;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
@@ -18,7 +19,7 @@ class AdminResellerApplicationMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Reseller Application — '.$this->application->name.' ('.$this->application->application_number.')',
+            subject: 'New Reseller Application — '.PersonName::forSubject($this->application->name).' ('.$this->application->application_number.')',
         );
     }
 

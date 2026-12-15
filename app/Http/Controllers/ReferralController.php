@@ -87,7 +87,8 @@ class ReferralController extends Controller
         DB::transaction(function () use ($user, $request, $amount, $transferType) {
             $newBalance = (float) $user->wallet_balance - $amount;
 
-            $user->update(['wallet_balance' => $newBalance]);
+            $user->wallet_balance = $newBalance;
+            $user->save();
 
             WalletTransaction::create([
                 'user_id'      => $user->id,

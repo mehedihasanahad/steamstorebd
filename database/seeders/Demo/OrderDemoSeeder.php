@@ -33,10 +33,12 @@ class OrderDemoSeeder extends Seeder
                 'password'          => 'password',
                 'email_verified_at' => now(),
                 'phone'             => '01700000000',
-                'wallet_balance'    => 260,
                 'referral_code'     => 'AHAD1234',
             ],
         );
+
+        // wallet_balance is not mass-assignable -- see User::$fillable.
+        $shopper->forceFill(['wallet_balance' => 260])->save();
 
         $this->deliveredOrder($shopper);
         $this->awaitingTopUpOrder($shopper);

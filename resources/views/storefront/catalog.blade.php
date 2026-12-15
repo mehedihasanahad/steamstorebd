@@ -71,7 +71,7 @@
         ],
     ];
 @endphp
-<script type="application/ld+json">{!! json_encode($_pageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_pageSchema) !!}</script>
 @endpush
 
 @section('content')
@@ -249,14 +249,14 @@
             @if($brand?->how_to_redeem)
                 <section id="how-to-redeem" class="mt-5 rounded-card border border-surface-3 bg-surface-1 p-5 md:p-6" aria-labelledby="redeem-heading">
                     <h2 id="redeem-heading" class="text-lede font-bold text-ink-hi">How to redeem {{ $brand->name }}</h2>
-                    <div class="rich-content mt-3">{!! $brand->how_to_redeem !!}</div>
+                    <div class="rich-content mt-3">{!! safe_html($brand->how_to_redeem) !!}</div>
                 </section>
             @endif
 
             @if($_owner->seo_content)
                 <section class="mt-5 rounded-card border border-surface-3 bg-surface-1 p-5 md:p-6" aria-labelledby="about-owner-heading">
                     <h2 id="about-owner-heading" class="text-lede font-bold text-ink-hi">About {{ $heading }}</h2>
-                    <div class="rich-content mt-3">{!! $_owner->seo_content !!}</div>
+                    <div class="rich-content mt-3">{!! safe_html($_owner->seo_content) !!}</div>
                 </section>
             @endif
         </div>

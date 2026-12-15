@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Models\ResellerApplication;
+use App\Rules\AllowedEmailDomain;
+use App\Rules\PersonName;
 use App\Rules\BangladeshiPhone;
 use App\Rules\Turnstile as TurnstileRule;
 use App\Services\ResellerProgram;
@@ -27,7 +29,7 @@ class ResellerApplicationRequest extends FormRequest
             ...(Turnstile::enabled()
                 ? [Turnstile::FIELD => ['required', 'string', new TurnstileRule('reseller_application')]]
                 : []),
-            'name' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:100', new PersonName],
             'email' => [
                 'required',
                 'string',
@@ -37,6 +39,7 @@ class ResellerApplicationRequest extends FormRequest
                 'regex:/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/',
                 'max:150',
                 Rule::unique('reseller_applications', 'email')->where('status', 'pending'),
+                new AllowedEmailDomain,
             ],
             'phone' => ['required', 'string', 'max:20', new BangladeshiPhone],
             'whatsapp_number' => ['required', 'string', 'max:20', new BangladeshiPhone],

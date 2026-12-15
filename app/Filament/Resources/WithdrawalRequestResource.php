@@ -151,7 +151,8 @@ class WithdrawalRequestResource extends Resource
                             $user       = $record->user;
                             $newBalance = (float) $user->wallet_balance + (float) $record->amount;
 
-                            $user->update(['wallet_balance' => $newBalance]);
+                            $user->wallet_balance = $newBalance;
+                            $user->save();
 
                             WalletTransaction::create([
                                 'user_id'       => $user->id,

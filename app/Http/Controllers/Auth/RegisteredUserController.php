@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\AllowedEmailDomain;
+use App\Rules\PersonName;
 use App\Rules\Turnstile as TurnstileRule;
 use App\Services\ReferralService;
 use App\Services\Turnstile;
@@ -34,8 +36,8 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $rules = [
-            'name'     => ['required', 'string', 'max:100'],
-            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class],
+            'name'     => ['required', 'string', 'max:100', new PersonName],
+            'email'    => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:' . User::class, new AllowedEmailDomain],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ];
 

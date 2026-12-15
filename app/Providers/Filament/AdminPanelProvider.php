@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\InventoryOverview;
+use App\Http\Middleware\EnsureUserIsNotBlocked;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\Widgets\MonthlyProfitChartWidget;
 use App\Filament\Widgets\RecentOrdersWidget;
@@ -53,6 +54,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Catalog'),
                 NavigationGroup::make('Orders'),
                 NavigationGroup::make('Marketing'),
+                NavigationGroup::make('Customers'),
                 NavigationGroup::make('Settings'),
             ])
             ->middleware([
@@ -65,6 +67,9 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                // The panel builds its own stack and never passes through the
+                // `web` group, so the block has to be named here too.
+                EnsureUserIsNotBlocked::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

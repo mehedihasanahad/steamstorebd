@@ -24,6 +24,8 @@
                 <span class="text-caption text-ink-mid">Remember me</span>
             </label>
 
+            <x-turnstile action="login" />
+
             <x-ui.button type="submit" size="lg" class="w-full">Sign in to account</x-ui.button>
         </form>
 

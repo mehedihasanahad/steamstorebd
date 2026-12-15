@@ -37,8 +37,11 @@ class CatalogDemoSeeder extends Seeder
     {
         $this->admin = User::firstOrCreate(
             ['email' => 'demo-admin@steamstorebd.test'],
-            ['name' => 'Demo Admin', 'password' => 'password', 'email_verified_at' => now(), 'is_admin' => true],
+            ['name' => 'Demo Admin', 'password' => 'password', 'email_verified_at' => now()],
         );
+
+        // is_admin is not mass-assignable -- see the note on User::$fillable.
+        $this->admin->forceFill(['is_admin' => true])->save();
 
         $this->artwork = new ArtworkFactory();
 

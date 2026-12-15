@@ -52,3 +52,43 @@ if (! function_exists('generate_order_number')) {
         return $prefix . strtoupper(bin2hex(random_bytes(4)));
     }
 }
+
+if (! function_exists('safe_html')) {
+    /**
+     * Admin-authored HTML, run through the allowlist in App\Support\SafeHtml
+     * before it is echoed raw.
+     *
+     * Every `{!! !!}` on the site that prints stored markup goes through this.
+     * Blade's escaping is the rule; this is what makes the handful of
+     * exceptions to it safe.
+     */
+    function safe_html(?string $html, string $profile = \App\Support\SafeHtml::STOREFRONT): string
+    {
+        return \App\Support\SafeHtml::clean($html, $profile);
+    }
+}
+
+if (! function_exists('json_ld')) {
+    /**
+     * A structured-data block, encoded so it cannot end the script element it
+     * sits in.
+     *
+     * JSON_UNESCAPED_SLASHES on its own leaves "</script>" intact inside a
+     * string, and these blocks carry customer-written text -- a review body,
+     * a reviewer's name. A review reading `</script><script>...` would close
+     * the JSON-LD block and open a real one. JSON_HEX_TAG escapes < and > to
+     * < and >, which crawlers parse to exactly the same characters
+     * and a browser's HTML parser cannot read as a tag at all.
+     *
+     * The slashes and the Unicode stay unescaped, so URLs and Bengali still
+     * read as they always have in view-source.
+     */
+    function json_ld(mixed $data): string
+    {
+        return (string) json_encode(
+            $data,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+                | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT,
+        );
+    }
+}

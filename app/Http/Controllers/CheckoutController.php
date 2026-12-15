@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AddToCartRequest;
 use App\Models\GiftCard;
 use App\Models\Order;
+use App\Rules\PersonName;
 use App\Services\BkashService;
 use App\Services\Cart;
 use App\Services\OrderService;
@@ -136,7 +137,7 @@ class CheckoutController extends Controller
         abort_unless(in_array('bkash_online', $this->enabledPaymentMethods(), true), 404);
 
         $request->validate([
-            'name'  => ['required', 'string', 'max:100'],
+            'name'  => ['required', 'string', 'max:100', new PersonName],
             'email' => ['required', 'email', 'max:100'],
         ]);
 
@@ -197,7 +198,7 @@ class CheckoutController extends Controller
         );
 
         $request->validate([
-            'name'              => ['required', 'string', 'max:100'],
+            'name'              => ['required', 'string', 'max:100', new PersonName],
             'email'             => ['required', 'email', 'max:100'],
             'payment_method'    => ['required', 'in:' . implode(',', array_values($allowedMethods))],
             'send_money_trx_id' => ['required', 'string', 'max:100'],

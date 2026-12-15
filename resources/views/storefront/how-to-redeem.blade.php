@@ -39,7 +39,7 @@ $_howToSchema = [
     ])->all(),
 ];
 @endphp
-<script type="application/ld+json">{!! json_encode($_howToSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_howToSchema) !!}</script>
 @endpush
 
 @section('content')

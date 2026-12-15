@@ -89,7 +89,8 @@ class ReferralUsageResource extends Resource
                             $referrer   = $record->referrer;
                             $newBalance = (float) $referrer->wallet_balance + (float) $record->owner_reward;
 
-                            $referrer->update(['wallet_balance' => $newBalance]);
+                            $referrer->wallet_balance = $newBalance;
+                            $referrer->save();
 
                             WalletTransaction::create([
                                 'user_id'        => $referrer->id,

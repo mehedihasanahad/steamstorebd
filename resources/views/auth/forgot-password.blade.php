@@ -9,6 +9,8 @@
                         :value="old('email')" placeholder="you@example.com"
                         :error="$errors->first('email')" />
 
+            <x-turnstile action="password_reset" />
+
             <x-ui.button type="submit" size="lg" class="w-full">Send reset link</x-ui.button>
         </form>
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\Turnstile as TurnstileRule;
+use App\Services\Turnstile;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -27,10 +29,23 @@ class LoginRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ];
+
+        // Credential stuffing is the cheapest attack on this form: one leaked
+        // list, one script, and the five-attempt limiter below is only ever
+        // per address. A token the script cannot mint is what stops it before
+        // the password is ever checked.
+        //
+        // Added only when keys are configured, so an environment without them
+        // does not reject every sign-in over a field its form never rendered.
+        if (Turnstile::enabled()) {
+            $rules[Turnstile::FIELD] = ['required', 'string', new TurnstileRule('login')];
+        }
+
+        return $rules;
     }
 
     /**
@@ -47,6 +62,18 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        // Checked after the password, not before: answering "suspended" to a
+        // wrong password would tell anyone which addresses have accounts here.
+        if (Auth::user()?->isBlocked()) {
+            Auth::guard('web')->logout();
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'This account has been suspended. Contact support if you believe this is a mistake.',
             ]);
         }
 

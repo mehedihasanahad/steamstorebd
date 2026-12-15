@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\ContactMessage;
+use App\Rules\PersonName;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -19,7 +20,7 @@ class AdminContactMessageMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New Contact Message — '.$this->contactMessage->name,
+            subject: 'New Contact Message — '.PersonName::forSubject($this->contactMessage->name),
             replyTo: [new Address($this->contactMessage->email, $this->contactMessage->name)],
         );
     }

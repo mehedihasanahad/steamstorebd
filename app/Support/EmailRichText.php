@@ -20,7 +20,10 @@ final class EmailRichText
 {
     public static function inline(?string $html): string
     {
-        $html = trim((string) $html);
+        // The body is admin-authored and echoed raw into the message, so it
+        // passes the allowlist first. Done here rather than at each caller so
+        // the sent mail and the admin's preview of it cannot diverge.
+        $html = SafeHtml::clean($html, SafeHtml::EMAIL);
 
         if ($html === '') {
             return '';

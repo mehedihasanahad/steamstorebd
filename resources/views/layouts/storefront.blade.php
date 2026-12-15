@@ -93,7 +93,7 @@
         ],
     ];
     @endphp
-    <script type="application/ld+json">{!! json_encode($_globalSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_ld($_globalSchema) !!}</script>
 
     @stack('schema')
 

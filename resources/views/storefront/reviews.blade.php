@@ -65,7 +65,7 @@
         ],
     ];
 @endphp
-<script type="application/ld+json">{!! json_encode($_reviewSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_reviewSchema) !!}</script>
 @endpush
 
 @section('content')

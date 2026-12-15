@@ -140,7 +140,8 @@ class ReferralService
             $referrer   = $usage->referrer;
             $newBalance = (float) $referrer->wallet_balance + (float) $usage->owner_reward;
 
-            $referrer->update(['wallet_balance' => $newBalance]);
+            $referrer->wallet_balance = $newBalance;
+            $referrer->save();
 
             WalletTransaction::create([
                 'user_id'        => $referrer->id,
@@ -178,7 +179,8 @@ class ReferralService
 
         $newBalance = max(0, (float) $user->wallet_balance - $amount);
 
-        $user->update(['wallet_balance' => $newBalance]);
+        $user->wallet_balance = $newBalance;
+        $user->save();
 
         WalletTransaction::create([
             'user_id'        => $user->id,
@@ -203,7 +205,8 @@ class ReferralService
 
         $newBalance = (float) $user->wallet_balance + $amount;
 
-        $user->update(['wallet_balance' => $newBalance]);
+        $user->wallet_balance = $newBalance;
+        $user->save();
 
         WalletTransaction::create([
             'user_id'        => $user->id,

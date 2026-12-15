@@ -20,7 +20,7 @@ $_schema = [
     ])->toArray(),
 ];
 @endphp
-<script type="application/ld+json">{!! json_encode($_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_schema) !!}</script>
 @endpush
 
 @section('content')

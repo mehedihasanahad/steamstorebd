@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlockedEmailDomain;
 use App\Models\User;
 use App\Services\ReferralService;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +39,21 @@ class SocialAuthController extends Controller
 
         try {
             $user = User::where('email', $googleUser->getEmail())->first();
+
+            // Checked before anything is written: a blocked account must not
+            // be able to come back in through a second door, and must not
+            // have its google_id quietly re-linked on the way past.
+            if ($user?->isBlocked()) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'This account has been suspended. Contact support if you believe this is a mistake.',
+                ]);
+            }
+
+            if (BlockedEmailDomain::blocks($googleUser->getEmail())) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Please use a permanent e-mail address — temporary and disposable mail services are not accepted.',
+                ]);
+            }
 
             if ($user) {
                 $user->update([

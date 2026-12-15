@@ -39,7 +39,7 @@
         ],
     ];
 @endphp
-<script type="application/ld+json">{!! json_encode($_pageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_pageSchema) !!}</script>
 @endpush
 
 @section('content')

@@ -25,7 +25,10 @@ class ReferralDemoSeeder extends Seeder
             return;
         }
 
-        $shopper->update(['referral_code' => 'AHAD1234', 'wallet_balance' => 260]);
+        $shopper->update(['referral_code' => 'AHAD1234']);
+
+        // wallet_balance is not mass-assignable -- see User::$fillable.
+        $shopper->forceFill(['wallet_balance' => 260])->save();
 
         $this->referrals($shopper);
         $this->walletHistory($shopper);

@@ -108,7 +108,7 @@
 
     $_pageSchema = ['@context' => 'https://schema.org', '@graph' => $_graph];
 @endphp
-<script type="application/ld+json">{!! json_encode($_pageSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_ld($_pageSchema) !!}</script>
 @endpush
 
 @section('content')
@@ -247,14 +247,14 @@
                         @if(isset($_tabs['description']))
                             <x-ui.tab-panel name="description">
                                 <div class="rich-content">
-                                    {!! $category->long_description ?: e($category->description) !!}
+                                    {!! $category->long_description ? safe_html($category->long_description) : e($category->description) !!}
                                 </div>
                             </x-ui.tab-panel>
                         @endif
 
                         @if(isset($_tabs['instructions']))
                             <x-ui.tab-panel name="instructions">
-                                <div class="rich-content">{!! $category->redemptionInstructions() !!}</div>
+                                <div class="rich-content">{!! safe_html($category->redemptionInstructions()) !!}</div>
                             </x-ui.tab-panel>
                         @endif
 
