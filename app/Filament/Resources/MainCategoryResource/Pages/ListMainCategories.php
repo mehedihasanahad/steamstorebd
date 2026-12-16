@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\MainCategoryResource\Pages;
 
+use App\Filament\Actions\ImportSpreadsheetAction;
 use App\Filament\Resources\MainCategoryResource;
+use App\Support\Imports\MainCategoryImport;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
 
@@ -12,6 +14,9 @@ class ListMainCategories extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [Actions\CreateAction::make()];
+        return [
+            ImportSpreadsheetAction::make()->importer(MainCategoryImport::class),
+            Actions\CreateAction::make(),
+        ];
     }
 }

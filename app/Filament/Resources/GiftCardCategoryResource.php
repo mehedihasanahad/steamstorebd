@@ -12,6 +12,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 class GiftCardCategoryResource extends Resource
@@ -199,7 +200,19 @@ class GiftCardCategoryResource extends Resource
                     ->options(fn () => MainCategory::orderBy('sort_order')->pluck('name', 'id')),
             ])
             ->actions([Tables\Actions\EditAction::make()])
-            ->bulkActions([Tables\Actions\BulkActionGroup::make([Tables\Actions\DeleteBulkAction::make()])]);
+            ->bulkActions([Tables\Actions\BulkActionGroup::make([
+                // Everything an import creates arrives switched off, so
+                // publishing a batch has to be one action rather than a
+                // hundred visits to an edit page.
+                Tables\Actions\BulkAction::make('activate')
+                    ->label('Activate')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->deselectRecordsAfterCompletion()
+                    ->action(fn (Collection $records) => $records->each->update(['is_active' => true])),
+                Tables\Actions\DeleteBulkAction::make(),
+            ])]);
     }
 
     public static function getPages(): array
