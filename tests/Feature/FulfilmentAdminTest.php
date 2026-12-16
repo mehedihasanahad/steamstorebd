@@ -37,7 +37,7 @@ function awaitingItem(array $buyerInputs = ['player_id' => '5123456789']): Order
 
 describe('access control', function () {
     it('lets an admin open the queue', function () {
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(adminPastTwoFactor())
             ->get(FulfilmentResource::getUrl('index'))
             ->assertSuccessful();
     });
@@ -57,7 +57,7 @@ describe('the queue listing', function () {
     it('shows an outstanding line with its order and buyer details', function () {
         $item = awaitingItem();
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(adminPastTwoFactor())
             ->get(FulfilmentResource::getUrl('index'))
             ->assertSuccessful()
             ->assertSee($item->order->order_number)
@@ -109,7 +109,7 @@ describe('the order record', function () {
     it('shows the fulfilment state and buyer inputs on the order itself', function () {
         $item = awaitingItem();
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(adminPastTwoFactor())
             ->get(\App\Filament\Resources\OrderResource::getUrl('view', ['record' => $item->order_id]))
             ->assertSuccessful()
             ->assertSee('processing');

@@ -12,6 +12,14 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    /** A valid base32 secret, for tests only. */
+    public const TEST_SECRET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    public const TEST_RECOVERY_CODES = [
+        'AAAAAAAA-BBBBBBBB',
+        'CCCCCCCC-DDDDDDDD',
+    ];
+
     /**
      * The current password being used by the factory.
      */
@@ -31,6 +39,30 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** An account that holds the admin panel -- and so the authenticator gate. */
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+        ]);
+    }
+
+    /**
+     * An admin who has already paired an authenticator.
+     *
+     * The secret is fixed so a test can work out the code the phone would be
+     * showing. Never use this value anywhere but tests.
+     */
+    public function withAuthenticator(string $secret = self::TEST_SECRET, array $recoveryCodes = self::TEST_RECOVERY_CODES): static
+    {
+        return $this->admin()->state(fn (array $attributes) => [
+            'two_factor_secret'         => $secret,
+            'two_factor_recovery_codes' => $recoveryCodes,
+            'two_factor_confirmed_at'   => now(),
+            'two_factor_last_used_at'   => null,
+        ]);
     }
 
     /**

@@ -8,10 +8,14 @@ use App\Models\User;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
 
-/** User::canAccessPanel() returns $this->is_admin, so the flag is required. */
+/**
+ * An admin who can actually get in: canAccessPanel() wants the flag, and the
+ * authenticator gate in front of the panel wants a paired phone and a session
+ * that has already answered it.
+ */
 function admin(): User
 {
-    return User::factory()->create(['is_admin' => true]);
+    return adminPastTwoFactor();
 }
 
 describe('access control', function () {

@@ -7,6 +7,7 @@ use App\Models\GiftCardCategory;
 use App\Models\GiftCardCode;
 use App\Models\MainCategory;
 use App\Models\User;
+use App\Services\TwoFactor\TwoFactorSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -50,6 +51,30 @@ expect()->extend('toBeOne', function () {
 | global functions to help you to reduce the number of lines of code in your test files.
 |
 */
+
+/*
+|--------------------------------------------------------------------------
+| Admin sign-in
+|--------------------------------------------------------------------------
+|
+| Every admin now meets the authenticator gate on the way into the panel, so
+| a test that wants to look at an admin screen has to be past it. This is
+| that: an admin with a paired phone, signed in, already challenged.
+|
+| Tests about the gate itself do not use this -- they want the states it
+| skips. See TwoFactorAuthTest.
+|
+*/
+
+function adminPastTwoFactor(array $attributes = []): User
+{
+    $admin = User::factory()->withAuthenticator()->create($attributes);
+
+    test()->actingAs($admin);
+    TwoFactorSession::markPassed($admin);
+
+    return $admin;
+}
 
 /*
 |--------------------------------------------------------------------------

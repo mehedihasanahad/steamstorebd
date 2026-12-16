@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\InventoryOverview;
 use App\Http\Middleware\EnsureUserIsNotBlocked;
+use App\Http\Middleware\RequireTwoFactorChallenge;
 use App\Filament\Pages\SiteSettings;
 use App\Filament\Widgets\MonthlyProfitChartWidget;
 use App\Filament\Widgets\RecentOrdersWidget;
@@ -73,6 +74,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                // After Authenticate, so there is a user to ask about, and
+                // across every authenticated panel route rather than a chosen
+                // few: a gate with a page behind it is not a gate.
+                RequireTwoFactorChallenge::class,
             ]);
     }
 }

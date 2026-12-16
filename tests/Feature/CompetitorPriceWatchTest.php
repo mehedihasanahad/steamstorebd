@@ -300,7 +300,7 @@ describe('the admin screen', function () {
         watchedCard();
         $this->artisan('competitor:check-prices')->assertSuccessful();
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(adminPastTwoFactor())
             ->get(CompetitorPriceCheckResource::getUrl('index'))
             ->assertSuccessful()
             ->assertSee('Steam Wallet $10');

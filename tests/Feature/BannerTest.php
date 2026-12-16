@@ -81,7 +81,7 @@ describe('artwork', function () {
 
 describe('admin', function () {
     it('lets an admin manage slides', function () {
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(adminPastTwoFactor())
             ->get(BannerResource::getUrl('index'))
             ->assertSuccessful();
     });

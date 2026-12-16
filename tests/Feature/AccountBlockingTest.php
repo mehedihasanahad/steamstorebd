@@ -277,8 +277,9 @@ describe('an ordinary customer', function () {
 
 describe('the admin screens', function () {
     beforeEach(function () {
-        $this->admin = User::factory()->create(['is_admin' => true]);
-        $this->actingAs($this->admin);
+        // Past the authenticator gate: these are tests about the blocking
+        // screens, not about the gate in front of them.
+        $this->admin = adminPastTwoFactor();
     });
 
     it('lists accounts', function () {

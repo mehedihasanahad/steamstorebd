@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\SendEmailVerification;
+use App\Models\Concerns\HasTwoFactorAuthentication;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -17,7 +18,7 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, HasTwoFactorAuthentication, Notifiable;
 
     /**
      * Deliberately without `is_admin` and `wallet_balance`.
@@ -28,6 +29,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      * against a request carrying `is_admin=1`, the request would have been
      * granted -- no call site did, but the gap does not need a call site
      * today, it needs one ever.
+     *
+     * The two-factor columns are guarded for the same reason and written the
+     * same way -- see HasTwoFactorAuthentication.
      *
      * The legitimate writers assign the attribute directly, which is not mass
      * assignment and is not guarded. Factories run inside Model::unguarded(),
@@ -46,6 +50,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     /**
@@ -65,11 +71,19 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'blocked_at'        => 'datetime',
-            'password'          => 'hashed',
-            'is_admin'          => 'boolean',
-            'wallet_balance'    => 'decimal:2',
+            'email_verified_at'         => 'datetime',
+            'blocked_at'                => 'datetime',
+            'password'                  => 'hashed',
+            'is_admin'                  => 'boolean',
+            'wallet_balance'            => 'decimal:2',
+
+            // Ciphertext at rest, under APP_KEY. A copy of the users table is
+            // not a working set of authenticators, and the recovery codes in
+            // it are not a way in.
+            'two_factor_secret'         => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at'   => 'datetime',
+            'two_factor_last_used_at'   => 'integer',
         ];
     }
 
