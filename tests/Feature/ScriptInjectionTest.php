@@ -235,6 +235,20 @@ describe('response headers', function () {
             ->toContain('https://www.googletagmanager.com');
     });
 
+    /*
+     * The proxy injects this one; no view in this repository asks for it. It
+     * is in the policy for the same reason it is in this test: without it,
+     * production logs a blocked script on every single page view, and a
+     * console full of noise is a console nobody reads the real errors out of.
+     */
+    it('allows the analytics beacon Cloudflare injects at the edge', function () {
+        $csp = $this->get('/')->headers->get('Content-Security-Policy');
+
+        expect($csp)
+            ->toContain('https://static.cloudflareinsights.com')
+            ->toContain('https://cloudflareinsights.com');
+    });
+
     it('sends the rest of the header set', function () {
         $response = $this->get('/')->assertSuccessful();
 

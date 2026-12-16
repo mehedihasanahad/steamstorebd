@@ -48,6 +48,14 @@ return [
                 'https://www.googletagmanager.com',
                 'https://www.google-analytics.com',
                 'https://challenges.cloudflare.com',
+
+                // Cloudflare Web Analytics. Nothing in this repository asks
+                // for this script: the proxy injects it into the HTML on its
+                // way out, so it is not findable by reading the views, and it
+                // reappears on every page until it is switched off in the
+                // Cloudflare dashboard. Listed here because the alternative
+                // is a console error on every page view in production.
+                'https://static.cloudflareinsights.com',
             ],
 
             'style-src' => [
@@ -73,6 +81,10 @@ return [
                 'https://www.google-analytics.com',
                 'https://www.googletagmanager.com',
                 'https://challenges.cloudflare.com',
+
+                // Where the beacon above posts what it measures.
+                'https://cloudflareinsights.com',
+                'https://static.cloudflareinsights.com',
             ],
 
             // The Turnstile widget renders in an iframe of its own.
